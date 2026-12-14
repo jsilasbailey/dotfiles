@@ -6,3 +6,5 @@
 # *~
 
 *.solargarph.yml
+
+.worktrees
