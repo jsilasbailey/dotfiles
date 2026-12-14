@@ -1,7 +1,7 @@
 # Global mise config: editor tooling (LSP servers, formatters, linters).
 #
 # These are the binaries nvim used to get from Mason.
-# Project-pinned prettier/eslint will still be used via node_modules with conform.
+# Conform prefers project-pinned prettier; the oxlint LSP prefers project-local oxlint.
 #
 # Language runtimes (node/ruby/etc.) live in ~/.tool-versions, not here.
 [tools]
@@ -11,6 +11,7 @@
 "tree-sitter" = "latest"
 
 "npm:vscode-langservers-extracted" = "latest"
+"npm:oxlint" = "latest"
 "npm:@tailwindcss/language-server" = "latest"
 "npm:@rescript/language-server" = "latest"
 "npm:bash-language-server" = "latest"

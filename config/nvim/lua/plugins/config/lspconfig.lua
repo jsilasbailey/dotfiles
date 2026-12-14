@@ -7,7 +7,7 @@ M.setup = function()
   local lsp_servers = {
     "lua_ls",
     "tsc",
-    "eslint",
+    "oxlint",
     "buf_ls",
     "tailwindcss",
     "rescriptls",
