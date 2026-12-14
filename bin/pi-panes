@@ -1,0 +1,189 @@
+#!/usr/bin/env ruby
+# Persistent Tmux dashboard for Pi panes marked by the Pi status extension.
+
+require "io/console"
+require "open3"
+
+module PiPanes
+  CONTROL = {
+    escape: "\e",
+    cursor_home: "\e[H",
+    cursor_hide: "\e[?25l",
+    cursor_show: "\e[?25h",
+    clear_screen: "\e[2J",
+    clear_to_end: "\e[J",
+    clear_line: "\e[K",
+    reset: "\e[0m",
+    bold: "\e[1m",
+    arrow_up: "\e[A",
+    arrow_down: "\e[B",
+    enter: "\r",
+    newline: "\n",
+    crlf: "\r\n",
+    backspace: "\u007f",
+    backspace_ctrl_h: "\b",
+    ctrl_c: "\u0003",
+    ctrl_d: "\u0004",
+  }.freeze
+
+  module_function
+
+  def panes
+    format = '#{@pi_status}|#{session_name}:#{window_index}.#{pane_index}|#{pane_id}|#{pane_current_path}'
+    output, _error, status = Open3.capture3("tmux", "list-panes", "-a", "-F", format)
+    return [] unless status.success?
+
+    output.lines.filter_map do |line|
+      fields = line.chomp.split("|", 4)
+      next unless fields.length == 4 && %w[busy waiting].include?(fields[0])
+
+      { status: fields[0], location: fields[1], id: fields[2], path: fields[3] }
+    end.sort_by { |pane| [pane[:status] == "waiting" ? 0 : 1, pane[:location]] }
+  end
+
+  def jump(pane_id)
+    system("tmux", "switch-client", "-t", pane_id)
+    system("tmux", "select-pane", "-t", pane_id)
+  end
+
+  def draw(all_panes, query, selected, searching)
+    visible = all_panes.select do |pane|
+      query.empty? || pane.values.join(" ").downcase.include?(query.downcase)
+    end
+    rows, columns = IO.console.winsize
+    output = +CONTROL[:cursor_hide] + CONTROL[:cursor_home]
+    output << CONTROL[:bold] << "Pi panes" << CONTROL[:reset] << CONTROL[:clear_line] << CONTROL[:crlf]
+    output << "↑/↓ or j/k: select · Enter: jump · /: search · r: refresh · q: close" << CONTROL[:clear_line] << CONTROL[:crlf]
+    if searching
+      output << CONTROL[:bold] << "Search: #{query}" << CONTROL[:reset] << CONTROL[:clear_line] << CONTROL[:crlf]
+    elsif !query.empty?
+      output << "Filter: #{query}   (#{visible.length} matches)" << CONTROL[:clear_line] << CONTROL[:crlf]
+    else
+      output << CONTROL[:clear_line] << CONTROL[:crlf]
+    end
+
+    if visible.empty?
+      output << "No matching Pi panes marked busy or waiting." << CONTROL[:clear_line] << CONTROL[:crlf]
+    else
+      visible.first([rows - 3, 0].max).each_with_index do |pane, index|
+        marker = pane[:status] == "waiting" ? "WAITING" : "BUSY    "
+        cursor = index == selected ? ">" : " "
+        line = format("%s %s  %-20s %s", cursor, marker, pane[:location], pane[:path])
+        output << CONTROL[:bold] if index == selected
+        output << line[0, columns - 1]
+        output << CONTROL[:reset] if index == selected
+        output << CONTROL[:clear_line] << CONTROL[:crlf]
+      end
+    end
+    output << CONTROL[:clear_to_end]
+    # Explicit CRLF keeps rows at column zero because raw mode disables ONLCR.
+    print output
+    visible
+  end
+
+  def read_key(console)
+    char = console.read_nonblock(1, exception: false)
+    return nil if char == :wait_readable || char.nil?
+    return char unless char == CONTROL[:escape]
+    return :escape unless IO.select([console], nil, nil, 0.05)
+
+    sequence = +""
+    while (next_char = console.read_nonblock(1, exception: false)) && next_char != :wait_readable
+      sequence << next_char
+      break if sequence.length >= 2
+    end
+    { CONTROL[:arrow_up].delete_prefix(CONTROL[:escape]) => :up, CONTROL[:arrow_down].delete_prefix(CONTROL[:escape]) => :down }.fetch(sequence, :escape)
+  end
+
+  def run
+    abort "pi-panes must run inside Tmux" unless ENV["TMUX"]
+
+    query = ""
+    search_backup = ""
+    searching = false
+    selected = 0
+    all_panes = []
+    last_refresh = 0.0
+    last_render = nil
+    stopping = false
+    signals = %w[HUP INT TERM]
+    previous_handlers = signals.to_h { |signal| [signal, Signal.trap(signal) { stopping = true }] }
+    console = IO.console
+    print CONTROL[:cursor_hide]
+    console.raw do
+      loop do
+        break if stopping
+        if Process.clock_gettime(Process::CLOCK_MONOTONIC) - last_refresh >= 1
+          old_id = all_panes.select { |pane| query.empty? || pane.values.join(" ").downcase.include?(query.downcase) }[selected]&.fetch(:id)
+          all_panes = panes
+          visible = all_panes.select { |pane| query.empty? || pane.values.join(" ").downcase.include?(query.downcase) }
+          selected = old_id ? (visible.index { |pane| pane[:id] == old_id } || 0) : [selected, visible.length - 1].min
+          last_refresh = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+        end
+
+        visible = all_panes.select do |pane|
+          query.empty? || pane.values.join(" ").downcase.include?(query.downcase)
+        end
+        selected = [[selected, 0].max, [visible.length - 1, 0].max].min
+        render_state = [all_panes, query, selected, searching]
+        if render_state != last_render
+          draw(all_panes, query, selected, searching)
+          last_render = render_state
+        end
+        key = read_key(console)
+        next unless key
+        if [CONTROL[:ctrl_c], CONTROL[:ctrl_d]].include?(key)
+          print CONTROL[:reset] + CONTROL[:clear_screen] + CONTROL[:cursor_home]
+          return
+        end
+        if searching
+          case key
+          when :escape
+            query = search_backup
+            searching = false
+          when CONTROL[:enter], CONTROL[:newline]
+            searching = false
+          when CONTROL[:backspace], CONTROL[:backspace_ctrl_h]
+            query = query[0...-1]
+            selected = 0
+          else
+            if key.is_a?(String) && key.match?(/[[:print:]]/)
+              query << key
+              selected = 0
+            end
+          end
+        else
+          case key
+          when "q", :escape
+            print CONTROL[:reset] + CONTROL[:clear_screen] + CONTROL[:cursor_home]
+            return
+          when "/"
+            search_backup = query.dup
+            searching = true
+          when :up, "k"
+            selected = (selected - 1) % visible.length unless visible.empty?
+          when :down, "j"
+            selected = (selected + 1) % visible.length unless visible.empty?
+          when CONTROL[:enter], CONTROL[:newline]
+            if pane = visible[selected]
+              print CONTROL[:reset] + CONTROL[:cursor_show]
+              jump(pane[:id])
+              last_render = nil
+            end
+          when "r"
+            last_refresh = 0.0
+          end
+        end
+      end
+    end
+  ensure
+    signals&.each { |signal| Signal.trap(signal, previous_handlers[signal]) }
+    begin
+      print CONTROL[:reset] + CONTROL[:cursor_show]
+    rescue IOError, SystemCallError
+      # The terminal may already be gone during shutdown.
+    end
+  end
+end
+
+PiPanes.run

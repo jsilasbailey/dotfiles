@@ -16,6 +16,7 @@
   "nvim-treesitter-endwise": { "branch": "refactor/migrate-to-stable-treesitter-api", "commit": "031b97ddbd2f421613cc002dbf1b774b60d0b60b" },
   "nvim-web-devicons": { "branch": "master", "commit": "5f032a85be210cd1c6ac98861eb3b187ff3bd5eb" },
   "oil.nvim": { "branch": "master", "commit": "b73018b75affd13fa38e2fc94ef753b465f770d7" },
+  "pi-nvim": { "branch": "main", "commit": "2432a5030bd2bf0826714581dfcb35bb322ead9d" },
   "plenary.nvim": { "branch": "master", "commit": "74b06c6c75e4eeb3108ec01852001636d85a932b" },
   "render-markdown.nvim": { "branch": "main", "commit": "8e8795368391036643b622875a6da6a51bcd33f4" },
   "snacks.nvim": { "branch": "main", "commit": "882c996cf28183f4d63640de0b4c02ec886d01f2" },
