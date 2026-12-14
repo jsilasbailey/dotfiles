@@ -348,20 +348,17 @@ return {
           local metals_config = metals.bare_config()
 
           metals_config.settings = {
-            -- Metals 1
-            serverVersion = "1.6.8",
+            -- Metals 2 RC test (previous stable: 1.6.8)
+            serverVersion = "2.0.0-RC1",
+            serverProperties = {
+              "-Xmx6g",
+              "-XX:+UseG1GC",
+              "-XX:G1PeriodicGCInterval=30000",
+              "-Dmetals.source-path=disabled",
+            },
 
-            -- Metals 2
-            -- serverVersion = "2.0.0-M17",
-            -- serverProperties = {
-            --   "-Xmx6g",
-            --   "-XX:+UseG1GC",
-            --   "-XX:G1PeriodicGCInterval=30000",
-            -- },
-            -- shutdownBloopOnEditorClose = true
-
-            startMcpServer = true,
-            mcpClient = "claude",
+            -- Prefer sbt BSP when available.
+            defaultBspToBuildTool = true,
           }
 
           -- "off" will enable LSP progress notifications by Metals and you'll need
