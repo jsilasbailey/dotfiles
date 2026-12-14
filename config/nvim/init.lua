@@ -36,3 +36,18 @@ require("lazy").setup({
 require("options")
 require("keymaps")
 require("jot")
+
+-- Save Markdown drafts when leaving Insert mode.
+vim.api.nvim_create_autocmd("InsertLeave", {
+  pattern = { "*.md", "*.markdown" },
+  callback = function()
+    if
+      vim.bo.modified
+      and not vim.bo.readonly
+      and vim.fn.expand("%") ~= ""
+      and vim.bo.buftype == ""
+    then
+      vim.cmd("silent write")
+    end
+  end,
+})
