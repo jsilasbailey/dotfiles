@@ -1,0 +1,116 @@
+{
+  "document": {
+    "block_prefix": "\n",
+    "block_suffix": "\n",
+    "color": "#FFFFFF",
+    "margin": 2
+  },
+  "block_quote": {
+    "indent": 1,
+    "indent_token": "│ ",
+    "color": "#B0B0B0"
+  },
+  "paragraph": {},
+  "list": {
+    "level_indent": 2
+  },
+  "heading": {
+    "block_suffix": "\n",
+    "color": "#FFFFFF",
+    "bold": true
+  },
+  "h1": {},
+  "h2": {},
+  "h3": {},
+  "h4": {},
+  "h5": {},
+  "h6": {
+    "color": "#B0B0B0"
+  },
+  "text": {},
+  "strikethrough": {
+    "crossed_out": true
+  },
+  "emph": {
+    "italic": true
+  },
+  "strong": {
+    "bold": true
+  },
+  "hr": {
+    "color": "#B0B0B0",
+    "format": "\n────────────\n"
+  },
+  "item": {
+    "block_prefix": "• "
+  },
+  "enumeration": {
+    "block_prefix": ". "
+  },
+  "task": {
+    "ticked": "[✓] ",
+    "unticked": "[ ] "
+  },
+  "link": {
+    "color": "#5ABFB5",
+    "underline": true
+  },
+  "link_text": {
+    "color": "#5ABFB5"
+  },
+  "image": {
+    "color": "#5ABFB5",
+    "underline": true
+  },
+  "image_text": {
+    "color": "#B0B0B0",
+    "format": "Image: {{.text}} →"
+  },
+  "code": {
+    "prefix": " ",
+    "suffix": " ",
+    "color": "#FFFFFF",
+    "background_color": "#272727"
+  },
+  "code_block": {
+    "margin": 2,
+    "color": "#FFFFFF",
+    "chroma": {
+      "text": {
+        "color": "#FFFFFF"
+      },
+      "background": {},
+      "comment": {
+        "color": "#B0B0B0",
+        "italic": true
+      },
+      "keyword": {
+        "color": "#FFFFFF",
+        "bold": true
+      },
+      "literal_string": {
+        "color": "#B0B0B0"
+      },
+      "generic_emph": {
+        "italic": true
+      },
+      "generic_strong": {
+        "bold": true
+      }
+    }
+  },
+  "table": {
+    "center_separator": "┼",
+    "column_separator": "│",
+    "row_separator": "─"
+  },
+  "definition_list": {},
+  "definition_term": {
+    "bold": true
+  },
+  "definition_description": {
+    "block_prefix": "\n  "
+  },
+  "html_block": {},
+  "html_span": {}
+}
