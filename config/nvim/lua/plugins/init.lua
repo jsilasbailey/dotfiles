@@ -443,6 +443,8 @@ return {
     ---@module 'render-markdown'
     ---@type render.md.UserConfig
     opts = {
+      file_types = { "markdown", "gitcommit" },
+      completions = { lsp = { enabled = true } },
       heading = {
         sign = false,
         icons = {},

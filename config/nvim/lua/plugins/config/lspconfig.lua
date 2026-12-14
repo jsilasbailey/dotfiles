@@ -16,6 +16,10 @@ M.setup = function()
     "ruby_lsp",
   }
 
+  local autotrigger_clients = {
+    "render-markdown",
+  }
+
   vim.lsp.enable(lsp_servers)
 
   -- At least `tsc` enables editing linked ranges in tsx html tags
@@ -61,7 +65,9 @@ M.setup = function()
       local client = vim.lsp.get_client_by_id(event.data.client_id)
 
       if client then
-        vim.lsp.completion.enable(true, client.id, event.buf)
+        vim.lsp.completion.enable(true, client.id, event.buf, {
+          autotrigger = vim.tbl_contains(autotrigger_clients, client.name),
+        })
       end
 
       if
