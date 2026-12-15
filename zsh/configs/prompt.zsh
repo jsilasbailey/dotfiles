@@ -1,6 +1,6 @@
 # Minimal prompt:
 #
-# [dir] :>                                                        git-branch
+# [~/path/to/dir] :>                                              git-branch
 #
 # ":>" is green when the last command succeeded, red when it failed.
 
@@ -26,5 +26,5 @@ _prompt_gap_set() {
 }
 add-zsh-hook precmd _prompt_gap_set
 
-PROMPT='${_prompt_gap}%F{blue}[%1~]%f %(?.%F{green}.%F{red}):>%f '
+PROMPT='${_prompt_gap}%F{blue}[%~]%f %(?.%F{green}.%F{red}):>%f '
 RPROMPT='%F{yellow}${_prompt_git}%f'
