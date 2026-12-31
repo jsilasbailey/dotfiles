@@ -25,7 +25,3 @@ else
   compinit -C -d $HOME/.zcompdump
 fi
 unset _zcompdump_stale
-
-# disable zsh bundled function mtools command mcd
-# which causes a conflict.
-compdef -d mcd

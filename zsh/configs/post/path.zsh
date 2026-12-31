@@ -9,7 +9,4 @@ if [[ -d ${GOPATH:-$HOME/go}/bin ]]; then
   export PATH=$PATH:${GOPATH:-$HOME/go}/bin
 fi
 
-# mkdir .git/safe in the root of repositories you trust
-PATH=".git/safe/../../bin:$PATH"
-
 export -U PATH
