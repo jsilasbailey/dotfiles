@@ -1,8 +1,5 @@
 #!/bin/sh
 
-echo "Updating nvim plugins" >&2
-nvim --headless +Lazy!install +Lazy!clean +qa
-
 if [ -f "$HOME/.git_template/HEAD" ] && \
   [ "$(cat "$HOME/.git_template/HEAD")" = "ref: refs/heads/main" ]; then
   echo "Removing ~/.git_template/HEAD in favor of defaultBranch" >&2
