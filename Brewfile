@@ -23,4 +23,5 @@ brew "ffmpeg"
 brew "pgformatter"
 
 cask "1password"
+cask "ghostty"
 cask "obsidian"
