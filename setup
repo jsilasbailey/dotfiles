@@ -54,10 +54,6 @@ install_nvim_dependencies() {
   rcup -v config/mise/config.toml
 
   mise install
-
-  python3 -m pip install --user --upgrade pynvim
-  gem install neovim
-  npm install -g neovim
 }
 
 dotfiles_all_up() {
