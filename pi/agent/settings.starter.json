@@ -1,0 +1,14 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "theme": "koda-light/koda-dark",
+  "defaultTools": [
+    "+codemode"
+  ],
+  "packages": [
+    "https://github.com/earendil-works/pi-claude-code",
+    "https://github.com/carderne/pi-nvim"
+  ],
+  "quietStartup": false,
+  "radiusIntroShown": false,
+  "hideThinkingBlock": false
+}

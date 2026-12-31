@@ -64,6 +64,18 @@ dotfiles_all_up() {
   rcup -v
 }
 
+setup_pi_settings() {
+  local settings="$HOME/.pi/agent/settings.json"
+
+  if [ -e "$settings" ]; then
+    echo "Pi settings already exist"
+  else
+    echo "Creating Pi settings"
+    mkdir -p "$(dirname "$settings")"
+    cp "$HOME/.dotfiles/pi/agent/settings.starter.json" "$settings"
+  fi
+}
+
 main() {
   setup_localrc
   install_homebrew
@@ -74,6 +86,7 @@ main() {
   brew_bundle_up
   install_nvim_dependencies
   dotfiles_all_up
+  setup_pi_settings
 }
 
 main
